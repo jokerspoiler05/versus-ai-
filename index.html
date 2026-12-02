@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Versus AI · studio</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts (Inter) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-deep: #070b14;
+      --bg-panel: rgba(16, 24, 40, 0.75);
+      --bg-elevated: rgba(24, 34, 56, 0.9);
+      --border-glow: rgba(90, 130, 255, 0.25);
+      --border-strong: rgba(100, 150, 255, 0.6);
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-pink: #ec4899;
+      --accent-cyan: #06b6d4;
+      --text-primary: #f0f4ff;
+      --text-secondary: #a8b9e0;
+      --text-muted: #6b7fa8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --card-radius: 2rem;
+      --button-radius: 2.5rem;
+      --transition: 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0d1424, #03050a);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1.2rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1440px;
+      width: 100%;
+      background: rgba(8, 14, 26, 0.85);
+      backdrop-filter: blur(20px);
+      border-radius: 3rem;
+      border: 1px solid rgba(70, 110, 210, 0.2);
+      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.9), inset 0 1px 3px rgba(255, 255, 255, 0.06);
+      padding: 2.2rem 2.2rem 2.5rem 2.2rem;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .logo-icon {
+      background: linear-gradient(145deg, #2563eb, #7c3aed);
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px -6px #1e3a8a;
+    }
+
+    .logo-icon i {
+      font-size: 1.9rem;
+      color: white;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+
+    .logo h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(to right, #ffffff, #c7d6ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 20px rgba(59,130,246,0.3);
+    }
+
+    .logo h1 span {
+      font-weight: 300;
+      color: #8aa4ff;
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 0.55rem 1.4rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #b9d0ff;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      backdrop-filter: blur(4px);
+      letter-spacing: 0.01em;
+    }
+
+    .badge i {
+      font-size: 0.8rem;
+      color: #5f9aff;
+    }
+
+    /* MAIN GRID */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 0.2rem;
+    }
+
+    @media (max-width: 900px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .app-container {
+        padding: 1.8rem;
+      }
+    }
+
+    /* PANELS */
+    .panel {
+      background: var(--bg-panel);
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(70, 110, 200, 0.25);
+      padding: 1.9rem 1.7rem 2rem 1.7rem;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 15px 30px -15px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel:hover {
+      border-color: rgba(100, 150, 255, 0.5);
+      box-shadow: 0 20px 40px -15px rgba(37, 99, 235, 0.25);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.9rem;
+    }
+
+    .panel-header .icon-wrapper {
+      background: rgba(59, 130, 246, 0.15);
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .panel-header .icon-wrapper i {
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #a5b4ff, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .panel-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f0f4ff;
+    }
+
+    .panel-header span {
+      margin-left: auto;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.3rem 1rem;
+      border-radius: 100px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9cb0e6;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* FORM ELEMENTS */
+    .input-group {
+      margin-bottom: 1.7rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a9d4;
+      margin-bottom: 0.7rem;
+    }
+
+    .input-group label i {
+      margin-right: 0.5rem;
+      font-size: 0.8rem;
+      color: #5e7ed0;
+    }
+
+    .prompt-area {
+      background: rgba(5, 10, 20, 0.8);
+      border: 1.5px solid #25355a;
+      border-radius: 2rem;
+      padding: 0.9rem 1.3rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .prompt-area i {
+      color: #4f7eff;
+      font-size: 1.1rem;
+    }
+
+    .prompt-area input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f0f4ff;
+      font-size: 0.95rem;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+    }
+
+    .prompt-area input::placeholder {
+      color: #4c5e85;
+      font-style: italic;
+    }
+
+    .prompt-area:focus-within {
+      border-color: #4f7eff;
+      box-shadow: 0 0 0 3px rgba(79, 126, 255, 0.2);
+      background: rgba(10, 16, 30, 0.9);
+    }
+
+    /* STYLE CHIPS */
+    .style-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.8rem 0 1.6rem 0;
+    }
+
+    .style-chip {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1.5px solid #2c3c60;
+      border-radius: 100px;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #b9c6f0;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      user-select: none;
+    }
+
+    .style-chip i {
+      font-size: 0.75rem;
+      color: #6c8ae0;
+      transition: color 0.15s;
+    }
+
+    .style-chip.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: #6b8aff;
+      color: white;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+    }
+
+    .style-chip.active i {
+      color: white;
+    }
+
+    .style-chip:hover:not(.active) {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: #4f7eff;
+      transform: translateY(-1px);
+    }
+
+    /* BUTTONS */
+    .action-btn {
+      width: 100%;
+      padding: 1.1rem;
+      border-radius: var(--button-radius);
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      box-shadow: 0 12px 28px -8px #1e3a8a, 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      letter-spacing: 0.01em;
+      margin-top: 0.4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .action-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.5s;
+    }
+
+    .action-btn:hover::after {
+      transform: translateX(100%);
+    }
+
+    .action-btn i {
+      font-size: 1.1rem;
+    }
+
+    .action-btn:hover {
+      filter: brightness(1.12);
+      transform: scale(1.01);
+      box-shadow: 0 16px 32px -8px #2563eb;
+    }
+
+    .action-btn:active {
+      transform: scale(0.99);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: grayscale(0.3);
+      transform: none;
+    }
+
+    .action-btn.secondary {
+      background: linear-gradient(135deg, #1e2a44, #0f172a);
+      border: 1.5px solid #3b4f7a;
+      box-shadow: 0 8px 20px -8px #000000, 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    }
+
+    .action-btn.secondary:hover {
+      background: linear-gradient(135deg, #283a5a, #1a253b);
+      border-color: #5f7ec0;
+      box-shadow: 0 12px 24px -8px #1e3a8a;
+    }
+
+    /* PREVIEW AREA */
+    .preview-area {
+      margin-top: 1.9rem;
+      background: #050914;
+      border-radius: 2rem;
+      border: 1px solid #1a2540;
+      padding: 1.1rem 1.1rem 1.2rem 1.1rem;
+      transition: all 0.2s;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 0.3rem 0.9rem 0.3rem;
+      border-bottom: 1px solid #1a2338;
+      margin-bottom: 1rem;
+    }
+
+    .preview-header span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #8a9bd6;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .preview-header i {
+      font-size: 0.8rem;
+      color: #4f7eff;
+    }
+
+    .preview-canvas {
+      border-radius: 1.6rem;
+      background: linear-gradient(145deg, #0a1020, #060a14);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #4d5f88;
+      font-size: 0.85rem;
+      transition: 0.2s;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #1f2b48;
+      padding: 0.8rem;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .preview-canvas i {
+      font-size: 3rem;
+      margin-bottom: 0.8rem;
+      color: #2a407a;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
+
+    .preview-canvas p {
+      color: #4e6191;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    /* UPLOAD ZONE */
+    .upload-zone {
+      background: rgba(5, 10, 20, 0.7);
+      border: 2px dashed #2b3f6e;
+      border-radius: 2rem;
+      padding: 2rem 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+
+    .upload-zone i {
+      font-size: 2.5rem;
+      color: #3e5aa0;
+      margin-bottom: 0.8rem;
+      transition: color 0.2s;
+    }
+
+    .upload-zone p {
+      font-size: 0.95rem;
+      color: #9badde;
+      font-weight: 500;
+    }
+
+    .upload-zone span {
+      font-size: 0.75rem;
+      color: #5d73a8;
+      display: block;
+      margin-top: 0.5rem;
+      font-weight: 400;
+    }
+
+    .upload-zone:hover {
+      border-color: #4f7eff;
+      background: rgba(30, 48, 90, 0.3);
+    }
+
+    .upload-zone:hover i {
+      color: #6b8aff;
+    }
+
+    .file-name {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: #b7c6f0;
+      background: rgba(59, 130, 246, 0.08);
+      padding: 0.5rem 1.2rem;
+      border-radius: 100px;
+      display: inline-block;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* STATUS MESSAGES */
+    .status-msg {
+      margin-top: 1.1rem;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #aab9e6;
+      min-height: 2.2rem;
+      padding: 0.4rem 0.8rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 100px;
+      font-weight: 400;
+      border-left: 3px solid #2f4b9c;
+    }
+
+    .status-msg i {
+      color: #4f7eff;
+      font-size: 0.9rem;
+    }
+
+    /* UTILITIES */
+    .mt-2 {
+      margin-top: 0.8rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #25355a, transparent);
+      margin: 1.2rem 0;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a3a60;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f5a9a;
+    }
+
+    /* ANIMATIONS */
+    @keyframes pulse-glow {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+    .fa-pulse {
+      animation: pulse-glow 1.2s infinite;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <i class="fas fa-cube"></i>
+      </div>
+      <h1>Versus <span>AI</span></h1>
+    </div>
+    <div class="badge">
+      <i class="fas fa-bolt"></i> generative studio · v2.0
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="studio-grid">
+    <!-- LEFT PANEL: AI VIDEO CREATOR -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="icon-wrapper">
+          <i class="fas fa-wand-magic-sparkles"></i>
+        </div>
+        <h2>AI video</h2>
+        <span>text → motion</span>
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-pen-fancy"></i> describe your scene</label>
+        <div class="prompt-area">
+          <i class="fas fa-quote-right"></i>
+          <input type="text" id="videoPrompt" placeholder="e.g. 'cyberpunk city at night, neon rain, flying cars'" value="a majestic lion walking through a futuristic city at sunset, cinematic">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-palette"></i> style preset</label>
+        <div class="style-selector" id="styleChips">
+          <div class="style-chip active" data-style="cinematic"><i class="fas fa-film"></i> Cinematic</div>
+          <div class="style-chip" data-style="anime"><i class="fas fa-dragon"></i> Anime</div>
+          <div class="style-chip" data-style="3d"><i class="fas fa-cubes"></i> 3D render</div>
+          <div class="style-chip" data-style="neon"><i class="fas fa-bolt"></i> Neon</div>
+          <div class="style-chip" data-style="watercolor"><i class="fas fa-water"></i> Watercolor</div>
+        </div>
+      </div>
+
+      <button class="action-btn" id="generateVideoBtn">
+        <i class="fas fa-video"></i> Generate AI video
+      </button>
+
+      <!-- PREVIEW / STATUS -->
+      <div class="preview-area">
+        <div class="preview-header">
+          <span><i class="fas fa-eye"></i> preview</span>
+          <span><i class="fas fa-circle" style="color:#4f7eff; font-size:0.5rem;"></i> ready</span>
+        </div>
+        <div class="preview-canvas" id="videoPreview">
+          <i class="fas fa-clapperboard"></i>
+          <p>your generated video appears here</p>
+        </div>
+      </div>
+      <div class="status-msg" id="videoStatus">
+        <i class="fas fa-info-circle"></i> ready to create
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: ANIME CONVERTER -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="icon-wrapper">
+          <i class="fas fa-dragon"></i>
+        </div>
+        <h2>Anime transfer</h2>
+        <span>video → anime</span>
+      </div>
+
+      <!-- UPLOAD AREA -->
+      <div class="upload-zone" id="uploadZone">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p>click or drag a video file</p>
+        <span>mp4, mov, webm · max 100 MB</span>
+        <div id="fileNameDisplay" class="file-name" style="display: none;"></div>
+      </div>
+      <input type="file" id="videoFileInput" accept="video/*" style="display: none;">
+
+      <div class="input-group mt-2">
+        <label><i class="fas fa-magic"></i> anime style</label>
+        <div class="style-selector" id="animeStyleChips">
+          <div class="style-chip active" data-style="ghibli"><i class="fas fa-leaf"></i> Ghibli</div>
+          <div class="style-chip" data-style="shonen"><i class="fas fa-fire"></i> Shonen</div>
+          <div class="style-chip" data-style="cyberpunk"><i class="fas fa-robot"></i> Cyberpunk</div>
+          <div class="style-chip" data-style="retro"><i class="fas fa-tv"></i> 90s retro</div>
+        </div>
+      </div>
+
+      <button class="action-btn secondary" id="convertAnimeBtn">
+        <i class="fas fa-ghost"></i> Convert to anime
+      </button>
+
+      <!-- PREVIEW / STATUS -->
+      <div class="preview-area">
+        <div class="preview-header">
+          <span><i class="fas fa-eye"></i> anime preview</span>
+          <span><i class="fas fa-circle" style="color:#4f7eff; font-size:0.5rem;"></i> ready</span>
+        </div>
+        <div class="preview-canvas" id="animePreview">
+          <i class="fas fa-dragon"></i>
+          <p>anime style preview</p>
+        </div>
+      </div>
+      <div class="status-msg" id="animeStatus">
+        <i class="fas fa-info-circle"></i> upload a video to convert
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- STATE ----------
+    let selectedVideoStyle = 'cinematic';
+    let selectedAnimeStyle = 'ghibli';
+    let uploadedFile = null;
+
+    // ---------- DOM ELEMENTS ----------
+    const videoPromptInput = document.getElementById('videoPrompt');
+    const generateVideoBtn = document.getElementById('generateVideoBtn');
+    const videoPreview = document.getElementById('videoPreview');
+    const videoStatus = document.getElementById('videoStatus');
+
+    const uploadZone = document.getElementById('uploadZone');
+    const videoFileInput = document.getElementById('videoFileInput');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const convertAnimeBtn = document.getElementById('convertAnimeBtn');
+    const animePreview = document.getElementById('animePreview');
+    const animeStatus = document.getElementById('animeStatus');
+
+    const styleChips = document.querySelectorAll('#styleChips .style-chip');
+    const animeStyleChips = document.querySelectorAll('#animeStyleChips .style-chip');
+
+    // ---------- STYLE SELECTION (AI VIDEO) ----------
+    styleChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        styleChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedVideoStyle = chip.dataset.style;
+        videoStatus.innerHTML = `<i class="fas fa-paint-brush"></i> style: ${selectedVideoStyle}`;
+      });
+    });
+
+    // ---------- STYLE SELECTION (ANIME) ----------
+    animeStyleChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        animeStyleChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedAnimeStyle = chip.dataset.style;
+        animeStatus.innerHTML = `<i class="fas fa-paint-brush"></i> anime style: ${selectedAnimeStyle}`;
+      });
+    });
+
+    // ---------- GENERATE AI VIDEO (SIMULATION) ----------
+    generateVideoBtn.addEventListener('click', () => {
+      const prompt = videoPromptInput.value.trim();
+      if (!prompt) {
+        videoStatus.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i> Please describe your scene first.`;
+        return;
+      }
+
+      videoStatus.innerHTML = `<i class="fas fa-spinner fa-pulse"></i> generating "${prompt.substring(0, 30)}${prompt.length > 30 ? '…' : ''}" in ${selectedVideoStyle} style...`;
+      videoPreview.innerHTML = `
+        <i class="fas fa-spinner fa-pulse" style="font-size: 2.8rem; color: #4f7eff;"></i>
+        <p style="margin-top: 0.9rem; color: #b7c8ff;">AI is creating your video...</p>
+        <p style="font-size: 0.75rem; color: #6b7fb0;">style: ${selectedVideoStyle}</p>
+      `;
+      generateVideoBtn.disabled = true;
+
+      setTimeout(() => {
+        const styleLabel = selectedVideoStyle.charAt(0).toUpperCase() + selectedVideoStyle.slice(1);
+        videoPreview.innerHTML = `
+          <i class="fas fa-film" style="color: #7b9eff; font-size: 3rem;"></i>
+          <p style="color: #d6e2ff; font-weight: 600; margin-top: 0.7rem; font-size: 1rem;">✨ ${styleLabel} video generated ✨</p>
+          <p style="font-size: 0.8rem; color: #8da2e0; max-width: 85%; text-align: center; margin-top: 0.2rem;">"${prompt.substring(0, 40)}${prompt.length > 40 ? '…' : ''}"</p>
+          <div style="margin-top: 0.9rem; font-size: 0.75rem; background: #1b2647; padding: 0.35rem 1.2rem; border-radius: 40px; color: #a5b9f0; border: 1px solid #2f4b9c;">
+            <i class="fas fa-check-circle" style="color: #4f7eff;"></i> ${selectedVideoStyle} · 1080p
+          </div>
+        `;
+        videoStatus.innerHTML = `<i class="fas fa-check-circle" style="color: #10b981;"></i> Video generated · ${new Date().toLocaleTimeString()}`;
+        generateVideoBtn.disabled = false;
+      }, 1800);
+    });
+
+    // ---------- UPLOAD ZONE (ANIME CONVERTER) ----------
+    uploadZone.addEventListener('click', () => {
+      videoFileInput.click();
+    });
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '#4f7eff';
+      uploadZone.style.background = 'rgba(30, 48, 90, 0.5)';
+    });
+
+    uploadZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '#2b3f6e';
+      uploadZone.style.background = 'rgba(5, 10, 20, 0.7)';
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '#2b3f6e';
+      uploadZone.style.background = 'rgba(5, 10, 20, 0.7)';
+
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+
+    videoFileInput.addEventListener('change', (e) => {
+      if (videoFileInput.files.length > 0) {
+        handleFile(videoFileInput.files[0]);
+      }
+    });
+
+    function handleFile(file) {
+      if (!file.type.startsWith('video/')) {
+        animeStatus.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i> Please select a video file.`;
+        return;
+      }
+      if (file.size > 100 * 1024 * 1024) {
+        animeStatus.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i> File too large (max 100 MB).`;
+        return;
+      }
+
+      uploadedFile = file;
+      fileNameDisplay.style.display = 'inline-block';
+      fileNameDisplay.textContent = `📹 ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+
+      animeStatus.innerHTML = `<i class="fas fa-check-circle" style="color: #10b981;"></i> file loaded: ${file.name}`;
+      animePreview.innerHTML = `
+        <i class="fas fa-file-video" style="color: #7b9eff; font-size: 3rem;"></i>
+        <p style="color: #b7c8ff; margin-top: 0.7rem; font-weight: 500;">${file.name}</p>
+        <p style="font-size: 0.75rem; color: #6b7fb0;">ready to convert</p>
+      `;
+    }
+
+    // ---------- CONVERT TO ANIME (SIMULATION) ----------
+    convertAnimeBtn.addEventListener('click', () => {
+      if (!uploadedFile) {
+        animeStatus.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i> Please upload a video first.`;
+        return;
+      }
+
+      animeStatus.innerHTML = `<i class="fas fa-spinner fa-pulse"></i> converting to ${selectedAnimeStyle} anime style...`;
+      animePreview.innerHTML = `
+        <i class="fas fa-spinner fa-pulse" style="font-size: 2.8rem; color: #4f7eff;"></i>
+        <p style="margin-top: 0.9rem; color: #b7c8ff;">applying anime style...</p>
+        <p style="font-size: 0.75rem; color: #6b7fb0;">${uploadedFile.name}</p>
+      `;
+      convertAnimeBtn.disabled = true;
+
+      setTimeout(() => {
+        const animeStyleLabel = selectedAnimeStyle.charAt(0).toUpperCase() + selectedAnimeStyle.slice(1);
+        animePreview.innerHTML = `
+          <i class="fas fa-dragon" style="color: #b18cff; font-size: 3rem;"></i>
+          <p style="color: #e2d6ff; font-weight: 600; margin-top: 0.7rem; font-size: 1rem;">✨ ${animeStyleLabel} anime version ✨</p>
+          <p style="font-size: 0.8rem; color: #c2b0ff; max-width: 85%; text-align: center; margin-top: 0.2rem;">${uploadedFile.name}</p>
+          <div style="margin-top: 0.9rem; font-size: 0.75rem; background: #1b2647; padding: 0.35rem 1.2rem; border-radius: 40px; color: #c2b0ff; border: 1px solid #3f3a8a;">
+            <i class="fas fa-check-circle" style="color: #9f7eff;"></i> ${selectedAnimeStyle} · 1080p
+          </div>
+        `;
+        animeStatus.innerHTML = `<i class="fas fa-check-circle" style="color: #10b981;"></i> converted to anime · ${new Date().toLocaleTimeString()}`;
+        convertAnimeBtn.disabled = false;
+      }, 2000);
+    });
+
+    // ---------- PROMPT FOCUS FEEDBACK ----------
+    videoPromptInput.addEventListener('focus', () => {
+      videoStatus.innerHTML = `<i class="fas fa-pencil-alt"></i> edit your prompt & generate`;
+    });
+
+    // Prevent default drag behavior on window
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
+  })();
+</script>
+</body>
+</html>
